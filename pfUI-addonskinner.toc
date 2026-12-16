@@ -19,6 +19,7 @@ skins\Artisan.lua
 skins\Atlas.lua
 skins\AtlasLoot.lua
 skins\AtlasQuest.lua
+skins\AutoLFM.lua
 skins\AutoProfit.lua
 skins\BetterCharacterStats.lua
 skins\BigWigs.lua
