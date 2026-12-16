@@ -45,8 +45,10 @@ pfUI.addonskinner:RegisterSkin("Artisan", function()
             SkinButton(button)
         end
 
-        SkinArrowButton(ArtisanFrameDecrementButton, "left")
-        SkinArrowButton(ArtisanFrameIncrementButton, "right")
+        SkinArrowButton(ArtisanFrameDecrementButton, "left", 16)
+        SkinArrowButton(ArtisanFrameIncrementButton, "right", 16)
+        ArtisanFrameInputBox:ClearAllPoints()
+        ArtisanFrameInputBox:SetPoint("CENTER", ArtisanFrameCreateAllButton, "RIGHT", 42.5, 0)
         SkinArrowButton(ArtisanEditorMoveLeft, "left")
         SkinArrowButton(ArtisanEditorMoveRight, "right")
         SkinArrowButton(AdrtisanEditorMoveUp, "up")
