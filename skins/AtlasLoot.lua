@@ -9,6 +9,110 @@ pfUI.addonskinner:RegisterSkin("AtlasLoot", function()
   penv.SkinCheckbox, penv.SkinCollapseButton, penv.SetAllPointsOffset, penv.SetHighlight, penv.SkinScrollbar, 
   penv.HookScript, penv.hooksecurefunc, penv.SkinDropDown, penv.SkinSlider
 
+  -- AtlasLoot Turtle Edition 4 uses a different browser and creates its
+  -- optional Atlas integration panel only when Atlas is opened.
+  if AtlasLootDefaultFrameBookmark1 and AtlasLootItemsFrame then
+    local function SkinTextButton(button)
+      if not button then return end
+      StripTextures(button, true, "BACKGROUND")
+      SkinButton(button)
+    end
+
+    local function SkinItemsFrame()
+      local opacity = AtlasLootCharDB and AtlasLootCharDB.Opaque and 1 or .65
+      CreateBackdrop(AtlasLootItemsFrame, nil, true)
+      local r, g, b = penv.GetStringColor(pfUI_config.appearance.border.background)
+      AtlasLootItemsFrame:SetBackdropColor(r, g, b, opacity)
+      if AtlasLootItemsFrame_Background then AtlasLootItemsFrame_Background:Hide() end
+    end
+
+    CreateBackdrop(AtlasLootDefaultFrame, nil, true, .75)
+    penv.CreateBackdropShadow(AtlasLootDefaultFrame)
+    SkinCloseButton(AtlasLootDefaultFrame_CloseButton)
+    for _, button in pairs({
+      AtlasLootDefaultFrame_Atlas, AtlasLootDefaultFrame_Options,
+      AtlasLootDefaultFrame_Menu, AtlasLootDefaultFrame_SubMenu,
+      AtlasLootWishListButton, AtlasLootLastResultButton, AtlasLootItemsFrame_BACK,
+    }) do
+      SkinTextButton(button)
+    end
+
+    StripTextures(AtlasLootSearchBox, true, "BACKGROUND")
+    CreateBackdrop(AtlasLootSearchBox, nil, true)
+    AtlasLootSearchBox:SetHeight(22)
+    AtlasLootSearchBox:SetTextInsets(6, 22, 0, 0)
+    if AtlasLootSearchBoxPrompt then
+      AtlasLootSearchBoxPrompt:SetPoint("LEFT", AtlasLootSearchBox, "LEFT", 6, 0)
+    end
+    SkinCloseButton(AtlasLootClearSearchButton)
+    SkinArrowButton(AtlasLootSearchOptionsButton, "right", 16)
+    AtlasLootSearchOptionsButton:ClearAllPoints()
+    AtlasLootSearchOptionsButton:SetPoint("LEFT", AtlasLootSearchBox, "RIGHT", 6, 0)
+    AtlasLootLastResultButton:ClearAllPoints()
+    AtlasLootLastResultButton:SetPoint("LEFT", AtlasLootSearchOptionsButton, "RIGHT", 6, 0)
+    SkinArrowButton(AtlasLootMoreBookmarksButton, "right", 16)
+
+    SkinItemsFrame()
+    SkinCloseButton(AtlasLootItemsFrame_CloseButton)
+    SkinArrowButton(AtlasLootItemsFrame_PREV, "left", 16)
+    SkinArrowButton(AtlasLootItemsFrame_NEXT, "right", 16)
+    CreateBackdrop(AtlasLootItemsFrameContainer, nil, true, .8)
+
+    CreateBackdrop(AtlasLootOptionsFrame, nil, true, .75)
+    penv.CreateBackdropShadow(AtlasLootOptionsFrame)
+    if AtlasLootOptionsFrameHeader then AtlasLootOptionsFrameHeader:Hide() end
+    if AtlasLootOptionsFrame_Title then
+      AtlasLootOptionsFrame_Title:SetPoint("TOP", AtlasLootOptionsFrame, "TOP", 0, -10)
+    end
+    for _, child in ipairs({AtlasLootOptionsFrame:GetChildren()}) do
+      local kind = child:GetObjectType()
+      if kind == "CheckButton" then
+        local insets = child.GetHitRectInsets and {child:GetHitRectInsets()} or {0, 0, 0, 0}
+        SkinCheckbox(child)
+        child:SetHitRectInsets(unpack(insets))
+        child.backdrop:ClearAllPoints()
+        child.backdrop:SetPoint("CENTER", child, "CENTER")
+        child.backdrop:SetSize(14, 14)
+        local checked = child:GetCheckedTexture()
+        local disabled = child.GetDisabledCheckedTexture and child:GetDisabledCheckedTexture()
+        for _, mark in pairs({checked, disabled}) do
+          mark:ClearAllPoints()
+          mark:SetPoint("CENTER", child, "CENTER")
+          mark:SetSize(18, 18)
+        end
+      elseif kind == "Slider" then
+        CreateBackdrop(child, nil, true)
+        local thumb = child:GetThumbTexture()
+        if thumb then
+          thumb:SetSize(17, 10)
+          thumb:SetColorTexture(1, .82, 0)
+        end
+      elseif kind == "Button" then
+        SkinTextButton(child)
+      end
+    end
+
+    local function SkinAtlasPanel()
+      if AtlasLootPanel and not AtlasLootPanel.pfSkinned then
+        CreateBackdrop(AtlasLootPanel, nil, true, .75)
+        SkinTextButton(AtlasFrameAtlasLootButton)
+        AtlasLootPanel.pfSkinned = true
+      end
+      SkinItemsFrame()
+    end
+
+    SkinAtlasPanel()
+    hooksecurefunc(AtlasLoot, "SetupForAtlas", SkinAtlasPanel)
+    hooksecurefunc(AtlasLoot, "SetupForDefault", SkinItemsFrame)
+    hooksecurefunc(AtlasLoot, "Options_OpaqueToggle", SkinItemsFrame)
+    hooksecurefunc(AtlasLoot, "ItemsFrame_OnEvent", function(_, event)
+      if event == "PLAYER_ENTERING_WORLD" then SkinItemsFrame() end
+    end)
+
+    pfUI.addonskinner:UnregisterSkin("AtlasLoot")
+    return
+  end
+
   local noop = function() end
 
   StripTextures(AtlasLootInfoHidePanel, true, "BACKGROUND")
