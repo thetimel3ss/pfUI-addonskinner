@@ -10,6 +10,104 @@ pfUI.addonskinner:RegisterSkin("Artisan", function()
     local tooltip_alpha = tonumber(pfUI_config.tooltip.alpha)
     if tooltip_alpha > 0.75 then tooltip_alpha = 0.75 end
 
+    local function SkinHeader()
+        StripTextures(ArtisanRankFrameBorder)
+        ArtisanRankFrame:SetPoint("TOPLEFT", ArtisanFrame, "TOPLEFT", 74.5, -16)
+        ArtisanRankFrame:SetWidth(254)
+
+        StripTextures(ArtisanFrameSearchBox, false, "BACKGROUND")
+        ArtisanFrameSearchBox:ClearAllPoints()
+        ArtisanFrameSearchBox:SetPoint("TOPLEFT", ArtisanRankFrame, "BOTTOMLEFT", 0.5, -5)
+        ArtisanFrameSearchBox:SetHeight(18)
+        CreateBackdrop(ArtisanFrameSearchBox, nil, nil, tooltip_alpha)
+
+        StripTextures(ArtisanFrameCloseButton)
+        SkinCloseButton(ArtisanFrameCloseButton, ArtisanFrame, -36, -8)
+    end
+
+    -- Artisan 3 uses ArtisanFrameTab and a different category editor.
+    if ArtisanFrameTab1 and ArtisanToggleEditorButton then
+        StripTextures(ArtisanFrame, true, "BORDER")
+        StripTextures(ArtisanFrame, true, "ARTWORK")
+        CreateBackdrop(ArtisanFrame, nil, nil, tooltip_alpha)
+        ArtisanFrame.backdrop:SetPoint("BOTTOMRIGHT", ArtisanFrame, "BOTTOMRIGHT", -32, 30)
+        penv.CreateBackdropShadow(ArtisanFrame)
+        SkinHeader()
+
+        StripTextures(ArtisanFrameInputBox, false, "BACKGROUND")
+        CreateBackdrop(ArtisanFrameInputBox, nil, nil, tooltip_alpha)
+
+        for _, button in ipairs({
+            ArtisanFrameCreateButton, ArtisanFrameCreateAllButton, ArtisanFrameCancelButton,
+            ArtisanEditorCreateHeader, ArtisanEditorDeleteHeader, ArtisanEditorRenameHeader,
+        }) do
+            StripTextures(button)
+            SkinButton(button)
+        end
+
+        SkinArrowButton(ArtisanFrameDecrementButton, "left")
+        SkinArrowButton(ArtisanFrameIncrementButton, "right")
+        SkinArrowButton(ArtisanEditorMoveLeft, "left")
+        SkinArrowButton(ArtisanEditorMoveRight, "right")
+        SkinArrowButton(AdrtisanEditorMoveUp, "up")
+        SkinArrowButton(AdrtisanEditorMoveDown, "down")
+
+        StripTextures(ArtisanExpandButtonFrame)
+        StripTextures(ArtisanCollapseAllButton)
+        SkinCollapseButton(ArtisanCollapseAllButton, true)
+        for i = 1, 12 do
+            SkinCollapseButton(_G["ArtisanFrameSkill" .. i])
+        end
+        for _, checkbox in ipairs({ArtisanSortDefault, ArtisanSortCustom, ArtisanHaveReagents}) do
+            SkinCheckbox(checkbox)
+        end
+
+        for _, scroll in ipairs({
+            ArtisanListScrollFrame, ArtisanDetailScrollFrame,
+            ArtisanEditorScrollFrameLeft, ArtisanEditorScrollFrameRight,
+        }) do
+            StripTextures(scroll)
+            SkinScrollbar(_G[scroll:GetName() .. "ScrollBar"])
+        end
+
+        for i = 1, 7 do
+            local tab = _G["ArtisanFrameTab" .. i]
+            local icon = tab:GetNormalTexture()
+            local checked = tab:GetCheckedTexture()
+            local highlight = tab:GetHighlightTexture()
+            for _, region in ipairs({tab:GetRegions()}) do
+                if region.SetTexture and region ~= icon and region ~= checked and region ~= highlight then
+                    region:Hide()
+                end
+            end
+
+            CreateBackdrop(tab, nil, nil, tooltip_alpha)
+            SetHighlight(tab)
+            if icon then
+                icon:SetTexCoord(.08, .92, .08, .92)
+            end
+            checked:SetTexture(1, 1, 1, .35)
+            highlight:SetTexture(1, 1, 1, .2)
+        end
+
+        for _, button in ipairs({ArtisanToggleEditorButton, ArtisanLinkButton}) do
+            CreateBackdrop(button, nil, nil, tooltip_alpha)
+            SetHighlight(button)
+        end
+
+        StripTextures(ArtisanEditor)
+        CreateBackdrop(ArtisanEditor, nil, nil, tooltip_alpha)
+        penv.CreateBackdropShadow(ArtisanEditor)
+        SkinCloseButton(ArtisanEditorCloseButton, ArtisanEditor, -5, -5)
+        CreateBackdrop(ArtisanEditorScrollFrameLeftBorder, nil, nil, tooltip_alpha)
+        CreateBackdrop(ArtisanEditorScrollFrameRightBorder, nil, nil, tooltip_alpha)
+        StripTextures(ArtisanEditorSearchBox, false, "BACKGROUND")
+        CreateBackdrop(ArtisanEditorSearchBox, nil, nil, tooltip_alpha)
+
+        pfUI.addonskinner:UnregisterSkin("Artisan")
+        return
+    end
+
     local TypeColor = {
         ["optimal"] = { r = 1.00, g = 0.50, b = 0.25 },
         ["medium"]  = { r = 1.00, g = 1.00, b = 0.00 },
@@ -706,15 +804,8 @@ pfUI.addonskinner:RegisterSkin("Artisan", function()
         StripTextures(ArtisanCollapseAllButton)
         if getglobal("ArtisanCollapseAllButton" .. "CollapseButton") == nil then CollapseButton(ArtisanCollapseAllButton, true) end
     
-        StripTextures(ArtisanRankFrameBorder)
-        ArtisanRankFrame:SetPoint("TOPLEFT", ArtisanFrame, "TOPLEFT", 74.5, -16)
-        ArtisanRankFrame:SetWidth(254)
-        
-    
-        StripTextures(ArtisanFrameSearchBox, false, "BACKGROUND")
-        ArtisanFrameSearchBox:SetHeight(20)
-        CreateBackdrop(ArtisanFrameSearchBox, _, _, tooltip_alpha)
-    
+        SkinHeader()
+
         StripTextures(ArtisanFrameInputBox, false, "BACKGROUND")
         ArtisanFrameInputBox:SetWidth(25)
         ArtisanFrameInputBox:SetPoint("TOPLEFT", ArtisanFrameDecrementButton, "TOPRIGHT", 4, -1)
@@ -722,9 +813,6 @@ pfUI.addonskinner:RegisterSkin("Artisan", function()
     
         ArtisanFrameCreateButton:SetWidth(76)
     
-        StripTextures(ArtisanFrameCloseButton)
-        SkinCloseButton(ArtisanFrameCloseButton)
-        ArtisanFrameCloseButton:SetPoint("BOTTOMRIGHT", ArtisanFrameSearchBox, "TOPRIGHT", 0, 3)
         HookScript(getglobal("ArtisanFrameCloseButton"), "OnEnter", function() 
             ArtisanFrameCloseButton:SetBackdropColor(1, .25, .25, tooltip_alpha)
             ArtisanFrameCloseButton.texture:SetVertexColor(0, .75, .75, tooltip_alpha)
