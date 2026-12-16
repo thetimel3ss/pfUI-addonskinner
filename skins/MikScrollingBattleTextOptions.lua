@@ -193,15 +193,20 @@ pfUI.addonskinner:RegisterSkin("MikScrollingBattleTextOptions", function()
     end
   end
 
-  local function SkinWindow(frame, name, width)
+  local function SkinWindow(frame, name)
     if frame.pfSkinned then return end
-
-    if width then frame:SetWidth(width) end
     StripTextures(frame, true)
 
-    -- Draw on the toplevel frame so the backdrop stays behind its controls.
-    try(CreateBackdrop, frame, nil, true, .9)
-    try(CreateBackdropShadow, frame)
+    local body = frame
+    if name == "MSBTFrameOptions" then
+      -- The options XML excludes the rightmost 35 units from its hit area.
+      body = CreateFrame("Frame", nil, frame)
+      body:SetFrameLevel(math.max(frame:GetFrameLevel() - 1, 0))
+      body:SetPoint("TOPLEFT", frame, "TOPLEFT")
+      body:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -35, 0)
+    end
+    try(CreateBackdrop, body, nil, true, .9)
+    try(CreateBackdropShadow, body)
 
     if name == "MSBTFrameOptions" then
       local icon = frame:CreateTexture(nil, "OVERLAY")
@@ -217,26 +222,23 @@ pfUI.addonskinner:RegisterSkin("MikScrollingBattleTextOptions", function()
     end
 
     local close = _G[frame:GetName() .. "CloseButton"]
-    if close then try(SkinCloseButton, close, frame, -6, -6) end
+    if close then try(SkinCloseButton, close, body, -6, -6) end
 
     SkinChildren(frame, 0)
     frame.pfSkinned = true
   end
 
-  -- Allow room for the right-hand dropdowns and previews. The trigger
-  -- editor changes its own height when the selected trigger type changes.
   local windows = {
-    {"MSBTFrameOptions"},
-    {"MSBTFontSettingsFrame", 380},
-    {"MSBTTriggerConfigFrame", 416},
-    {"MSBTScrollAreaMoverControlFrame", 208},
+    "MSBTFrameOptions",
+    "MSBTFontSettingsFrame",
+    "MSBTTriggerConfigFrame",
+    "MSBTScrollAreaMoverControlFrame",
   }
 
-  for _, entry in ipairs(windows) do
-    local name, width = entry[1], entry[2]
+  for _, name in ipairs(windows) do
     local frame = _G[name]
     if frame then
-      SkinWindow(frame, name, width)
+      SkinWindow(frame, name)
       penv.HookScript(frame, "OnShow", function()
         SkinChildren(frame, 0)
       end)
