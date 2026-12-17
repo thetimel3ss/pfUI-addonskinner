@@ -38,6 +38,7 @@ skins\GearMenu.lua
 skins\ignitestatus.lua
 skins\ItemHints.lua
 skins\ItemRack.lua
+skins\LazyWeirdo.lua
 skins\LevelRange.lua
 skins\LootBlare.lua
 skins\LoseControl.lua
