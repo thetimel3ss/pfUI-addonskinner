@@ -1,4 +1,7 @@
 pfUI.addonskinner:RegisterSkin("DoiteAuras", function()
+  local main = DoiteAurasFrame
+  if not main then return end
+
   -- ============================================
   -- ENVIRONMENT & FONT SETUP
   -- ============================================
@@ -9,17 +12,30 @@ pfUI.addonskinner:RegisterSkin("DoiteAuras", function()
   local SkinCheckbox = penv.SkinCheckbox
   local SkinCloseButton = penv.SkinCloseButton
   local SkinScrollbar = penv.SkinScrollbar
-  local SkinDropDown = penv.SkinDropDown
   local SkinSlider = penv.SkinSlider
-  local SkinCollapseButton = penv.SkinCollapseButton
   
-  local font = pfUI_config.global.font_default
-  local font_size = tonumber(pfUI_config.global.font_size) or 12
-  
-  -- ============================================
-  -- UTILITY FUNCTIONS
-  -- ============================================
-  
+  local function SkinActionButton(button)
+    if not button or button.pfui_skinned then return end
+    SkinButton(button)
+    button.pfui_skinned = true
+  end
+
+  local function SkinControlCheckbox(checkbox)
+    if not checkbox or checkbox.pfui_skinned then return end
+    local left, right, top, bottom = checkbox:GetHitRectInsets()
+    SkinCheckbox(checkbox)
+    checkbox:SetHitRectInsets(left, right, top, bottom)
+    checkbox.pfui_skinned = true
+  end
+
+  local function SkinMoveButton(button, direction)
+    if not button or button.pfui_skinned then return end
+    local left, right, top, bottom = button:GetHitRectInsets()
+    penv.SkinArrowButton(button, direction)
+    button:SetHitRectInsets(left, right, top, bottom)
+    button.pfui_skinned = true
+  end
+
   -- Strip default backdrop and apply pfUI backdrop
   local function ApplyPfUIFrame(frame, alpha)
     if not frame then return end
@@ -44,27 +60,20 @@ pfUI.addonskinner:RegisterSkin("DoiteAuras", function()
     
     ApplyPfUIFrame(frame)
     
-    -- Close button
     local children = {frame:GetChildren()}
-    for i = 1, table.getn(children) do
-      local child = children[i]
-      if child and child:GetObjectType() == "Button" then
-        if not child:GetName() then
-          -- Unnamed close button
-          local point = child:GetPoint(1)
-          if point == "TOPRIGHT" then
-            SkinCloseButton(child, frame.backdrop, -5, -6)
-          end
+    for _, child in ipairs(children) do
+      local kind = child:GetObjectType()
+      if kind == "Button" then
+        if not child:GetName() and child:GetPoint(1) == "TOPRIGHT" then
+          SkinCloseButton(child, frame.backdrop, -5, -6)
+        else
+          SkinActionButton(child)
         end
+      elseif kind == "CheckButton" then
+        SkinControlCheckbox(child)
       end
     end
-    
-    -- Named buttons
-    if DoiteAurasExportButton then SkinButton(DoiteAurasExportButton) end
-    if DoiteAurasImportButton then SkinButton(DoiteAurasImportButton) end
-    if DoiteAurasSettingsButton then SkinButton(DoiteAurasSettingsButton) end
-    if DoiteAurasAddBtn then SkinButton(DoiteAurasAddBtn) end
-    
+
     -- Input box
     if DoiteAurasInput then
       SkinEditBox(DoiteAurasInput)
@@ -101,74 +110,24 @@ pfUI.addonskinner:RegisterSkin("DoiteAuras", function()
   local function SkinListElements()
     local listContent = DoiteAurasListContent
     if not listContent then return end
-    
-    local children = {listContent:GetChildren()}
-    for i = 1, table.getn(children) do
-      local row = children[i]
-      if row then
-        -- Toggle button (collapse/expand for groups)
-        if row.toggleBtn and not row.toggleBtn.pfui_skinned then
-          SkinButton(row.toggleBtn)
-          row.toggleBtn.pfui_skinned = true
-        end
-        
-        -- Edit button
-        if row.editBtn and not row.editBtn.pfui_skinned then
-          SkinButton(row.editBtn)
-          row.editBtn.pfui_skinned = true
-        end
-        
-        -- Remove button
-        if row.removeBtn and not row.removeBtn.pfui_skinned then
-          SkinButton(row.removeBtn)
-          row.removeBtn.pfui_skinned = true
-        end
-        
-        -- Up/Down arrows
-        if row.upBtn and not row.upBtn.pfui_skinned then
-          CreateBackdrop(row.upBtn, nil, nil, .75)
-          if row.upBtn.backdrop then
-            row.upBtn.backdrop:SetFrameLevel(row.upBtn:GetFrameLevel() - 1)
-          end
-          local tex = row.upBtn:GetNormalTexture()
-          if tex then tex:SetTexCoord(.2, .8, .2, .8) end
-          row.upBtn.pfui_skinned = true
-        end
-        
-        if row.downBtn and not row.downBtn.pfui_skinned then
-          CreateBackdrop(row.downBtn, nil, nil, .75)
-          if row.downBtn.backdrop then
-            row.downBtn.backdrop:SetFrameLevel(row.downBtn:GetFrameLevel() - 1)
-          end
-          local tex = row.downBtn:GetNormalTexture()
-          if tex then tex:SetTexCoord(.2, .8, .2, .8) end
-          row.downBtn.pfui_skinned = true
-        end
-        
-        -- Checkboxes
-        if row.disableCheck and not row.disableCheck.pfui_skinned then
-          SkinCheckbox(row.disableCheck, 14)
-          row.disableCheck.pfui_skinned = true
-        end
-        
-        if row.sortTime and not row.sortTime.pfui_skinned then
-          SkinCheckbox(row.sortTime, 14)
-          row.sortTime.pfui_skinned = true
-        end
-        
-        if row.sortPrio and not row.sortPrio.pfui_skinned then
-          SkinCheckbox(row.sortPrio, 14)
-          row.sortPrio.pfui_skinned = true
-        end
-        
-        if row.fixedCheck and not row.fixedCheck.pfui_skinned then
-          SkinCheckbox(row.fixedCheck, 14)
-          row.fixedCheck.pfui_skinned = true
-        end
-      end
+
+    for _, row in ipairs({listContent:GetChildren()}) do
+      SkinActionButton(row.toggleBtn)
+      SkinActionButton(row.editBtn)
+      SkinActionButton(row.removeBtn)
+      SkinActionButton(row.renameBtn)
+      SkinActionButton(row.renameAddBtn)
+      SkinActionButton(row.renameResetBtn)
+      SkinActionButton(row.renameBackBtn)
+      SkinMoveButton(row.upBtn, "up")
+      SkinMoveButton(row.downBtn, "down")
+      SkinControlCheckbox(row.disableCheck)
+      SkinControlCheckbox(row.sortTime)
+      SkinControlCheckbox(row.sortPrio)
+      SkinControlCheckbox(row.fixedCheck)
     end
   end
-  
+
   -- ============================================
   -- EDIT/CONDITIONS FRAME (DoiteConditionsFrame)
   -- ============================================
@@ -194,8 +153,16 @@ pfUI.addonskinner:RegisterSkin("DoiteAuras", function()
     if DoiteConditions_SliderY then SkinSlider(DoiteConditions_SliderY) end
     if DoiteConditions_SliderSize then SkinSlider(DoiteConditions_SliderSize) end
     
-    -- Grid button
-    if DoiteConditions_GridBtn then SkinButton(DoiteConditions_GridBtn) end
+    -- Group actions are unnamed direct children, including buttons on later steps.
+    for _, child in ipairs({frame:GetChildren()}) do
+      if child ~= closeBtn and child:GetObjectType() == "Button" then
+        SkinActionButton(child)
+      end
+    end
+
+    if DoiteConditionsScrollScrollBar then
+      SkinScrollbar(DoiteConditionsScrollScrollBar)
+    end
     
     -- Checkboxes
     if frame.leaderCB then SkinCheckbox(frame.leaderCB, 20) end
@@ -209,10 +176,10 @@ pfUI.addonskinner:RegisterSkin("DoiteAuras", function()
     if frame.spacingEdit then SkinEditBox(frame.spacingEdit) end
     
     -- Category button
-    if frame.categoryButton then SkinButton(frame.categoryButton) end
+    SkinActionButton(frame.categoryButton)
     
     -- Test All button
-    if frame.testAllBtn then SkinButton(frame.testAllBtn) end
+    SkinActionButton(frame.testAllBtn)
     
     frame.pfui_skinned = true
   end
@@ -224,58 +191,38 @@ pfUI.addonskinner:RegisterSkin("DoiteAuras", function()
     local frame = DoiteConditionsFrame
     if not frame then return end
     
-    local anchors = {frame.abilityAuraAnchor, frame.auraAuraAnchor, frame.itemAuraAnchor}
-    for _, anchor in ipairs(anchors) do
-      if anchor then
-        local children = {anchor:GetChildren()}
-        for i = 1, table.getn(children) do
-          local row = children[i]
-          if row then
-            -- Buttons
-            if row.btn1 and not row.btn1.pfui_skinned then
-              SkinButton(row.btn1)
-              row.btn1.pfui_skinned = true
+    local anchors = {
+      frame.abilityAuraAnchor, frame.auraAuraAnchor, frame.itemAuraAnchor,
+      frame.abilityVfxAnchor, frame.auraVfxAnchor, frame.itemVfxAnchor,
+    }
+    for _, anchor in pairs(anchors) do
+      for _, row in ipairs({anchor:GetChildren()}) do
+        if row:GetObjectType() == "Button" then
+          SkinActionButton(row)
+        else
+          for _, button in pairs({row.btn1, row.btn2, row.btn3, row.btn4, row.closeBtn, row.addButton, row.okBtn}) do
+            if not button.pfui_skinned then
+              SkinActionButton(button)
+              if button == row.closeBtn or button == row.addButton or button == row.okBtn then
+                -- These actions can rebuild the rows before the editor is reopened.
+                penv.HookScript(button, "OnClick", SkinConditionRows)
+              end
             end
-            
-            if row.btn2 and not row.btn2.pfui_skinned then
-              SkinButton(row.btn2)
-              row.btn2.pfui_skinned = true
-            end
-            
-            if row.btn3 and not row.btn3.pfui_skinned then
-              SkinButton(row.btn3)
-              row.btn3.pfui_skinned = true
-            end
-            
-            if row.closeBtn and not row.closeBtn.pfui_skinned then
-              SkinButton(row.closeBtn)
-              row.closeBtn.pfui_skinned = true
-            end
-            
-            if row.addButton and not row.addButton.pfui_skinned then
-              SkinButton(row.addButton)
-              row.addButton.pfui_skinned = true
-            end
-            
-            -- Edit boxes
-            if row.editBox and not row.editBox.pfui_skinned then
-              SkinEditBox(row.editBox)
-              row.editBox.pfui_skinned = true
-            end
-            
-            -- Checkboxes
-            if row.checkBox and not row.checkBox.pfui_skinned then
-              SkinCheckbox(row.checkBox, 16)
-              row.checkBox.pfui_skinned = true
-            end
-            
-            -- DON'T skin row dropdowns - they break
+          end
+          SkinControlCheckbox(row.checkBox)
+          SkinControlCheckbox(row.stacksCB)
+          SkinControlCheckbox(row.glowCB)
+          SkinControlCheckbox(row.greyCB)
+          SkinControlCheckbox(row.fadeCB)
+          if row.editBox and not row.editBox.pfui_skinned then
+            SkinEditBox(row.editBox)
+            row.editBox.pfui_skinned = true
           end
         end
       end
     end
   end
-  
+
   -- ============================================
   -- EXPORT FRAME
   -- ============================================
@@ -409,76 +356,50 @@ pfUI.addonskinner:RegisterSkin("DoiteAuras", function()
     frame.pfui_skinned = true
   end
   
-  -- ============================================
-  -- HOOK ONSHOW EVENTS (EVENT-DRIVEN SKINNING)
-  -- ============================================
-  
-  -- Helper to hook OnShow
-  local function HookFrameShow(frame, skinFunc)
-    if not frame then return end
-    
-    local origOnShow = frame:GetScript("OnShow")
-    frame:SetScript("OnShow", function()
-      if origOnShow then origOnShow() end
-      skinFunc()
-      SkinListElements()  -- Reskin dynamic list elements when frame shows
-      SkinConditionRows() -- Reskin dynamic condition rows when frame shows
-    end)
-    
-    -- Skin immediately if already shown
-    if frame:IsVisible() then
-      skinFunc()
-      SkinListElements()
-      SkinConditionRows()
-    end
+  local function SkinMainOnShow()
+    SkinMainFrame()
+    -- The slash command and minimap button rebuild the list after showing the frame.
+    RunNextFrame(SkinListElements)
   end
-  
-  -- Wait for frames to be created, then hook them
-  local initFrame = CreateFrame("Frame")
-  initFrame:RegisterEvent("ADDON_LOADED")
-  initFrame:SetScript("OnEvent", function()
-    if arg1 == "DoiteAuras" then
-      -- Give frames a moment to fully initialize
-      local delayFrame = CreateFrame("Frame")
-      delayFrame.elapsed = 0
-      delayFrame:SetScript("OnUpdate", function()
-        this.elapsed = this.elapsed + arg1
-        if this.elapsed > 0.5 then
-          this:SetScript("OnUpdate", nil)
-          
-          -- Hook main frame
-          if DoiteAurasFrame then
-            HookFrameShow(DoiteAurasFrame, SkinMainFrame)
-          end
-          
-          -- Hook edit/conditions frame
-          if DoiteConditionsFrame then
-            HookFrameShow(DoiteConditionsFrame, SkinEditFrame)
-          end
-          
-          -- Hook export frame
-          if DoiteAurasExportFrame then
-            HookFrameShow(DoiteAurasExportFrame, SkinExportFrame)
-          end
-          
-          -- Hook import frame
-          if DoiteAurasImportFrame then
-            HookFrameShow(DoiteAurasImportFrame, SkinImportFrame)
-          end
-          
-          -- Hook settings frame
-          if DoiteAurasSettingsFrame then
-            HookFrameShow(DoiteAurasSettingsFrame, SkinSettingsFrame)
-          end
-          
-          -- Hook category confirm (it may not exist yet)
-          if DoiteCond_CategoryConfirmFrame then
-            HookFrameShow(DoiteCond_CategoryConfirmFrame, SkinCategoryConfirm)
-          end
-        end
-      end)
-    end
-  end)
-  
+
+  penv.HookScript(main, "OnShow", SkinMainOnShow)
+  if main:IsVisible() then SkinMainOnShow() end
+  penv.hooksecurefunc("DoiteAuras_RefreshList", SkinListElements)
+  if DoiteAurasAddBtn then
+    penv.HookScript(DoiteAurasAddBtn, "OnClick", SkinListElements)
+  end
+
+  -- These windows are created on demand by their public open functions.
+  local function SkinEditor()
+    SkinEditFrame()
+    SkinConditionRows()
+  end
+
+  local function SkinLogicButtons()
+    local frame = DoiteAuraLogicFrame
+    if not frame then return end
+    SkinActionButton(frame.okButton)
+    SkinActionButton(frame.cancelButton)
+  end
+
+  if DoiteLogic then
+    penv.hooksecurefunc(DoiteLogic, "OpenAuraLogicEditor", SkinLogicButtons)
+    SkinLogicButtons()
+  end
+
+  penv.hooksecurefunc("DoiteConditions_Show", SkinEditor)
+  penv.hooksecurefunc("DoiteExport_ShowExportFrame", SkinExportFrame)
+  penv.hooksecurefunc("DoiteExport_ShowImportFrame", SkinImportFrame)
+  penv.hooksecurefunc("DoiteAuras_ShowSettings", SkinSettingsFrame)
+
+  SkinEditor()
+  SkinExportFrame()
+  SkinImportFrame()
+  SkinSettingsFrame()
+  if DoiteCond_CategoryConfirmFrame then
+    penv.HookScript(DoiteCond_CategoryConfirmFrame, "OnShow", SkinCategoryConfirm)
+    if DoiteCond_CategoryConfirmFrame:IsVisible() then SkinCategoryConfirm() end
+  end
+
   pfUI.addonskinner:UnregisterSkin("DoiteAuras")
 end)
