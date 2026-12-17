@@ -5,6 +5,73 @@ pfUI.addonskinner:RegisterSkin("StatCompare", function()
     local SkinButton, SkinCloseButton, SetAllPointsOffset = penv.SkinButton, penv.SkinCloseButton, penv.SetAllPointsOffset
     local HookScript, GetStringColor = penv.HookScript, penv.GetStringColor
 
+    local function SkinOptions(frame)
+      if not frame then return end
+
+      CreateBackdrop(frame, nil, true, .85)
+      CreateBackdropShadow(frame)
+      SkinButton(StatCompareOkButton)
+
+      local close = StatCompareOptCloseButton
+      if close then
+        local width, height = close:GetSize()
+        SkinCloseButton(close)
+        close:SetSize(width, height)
+      end
+
+      local colors = pfUI_config.appearance.border
+      local bgR, bgG, bgB, alpha = GetStringColor(colors.background)
+      alpha = math.min(tonumber(alpha), .85)
+      local classR, classG, classB = PFUI_CLASS_COLORS[UnitClassBase("player")]:GetRGB()
+      local selectedR = bgR + (classR - bgR) * .18
+      local selectedG = bgG + (classG - bgG) * .18
+      local selectedB = bgB + (classB - bgB) * .18
+
+      for index = 1, 2 do
+        local tab = _G["StatCompareOptTab" .. index]
+        local panel = _G["StatCompareOptSubFrame" .. index]
+        if tab then
+          SkinButton(tab, nil, nil, nil, nil, true)
+          -- Keep StatCompare's tab selection callbacks and use a muted fill.
+          function tab:LockHighlight()
+            self:SetBackdropColor(selectedR, selectedG, selectedB, alpha)
+          end
+          function tab:UnlockHighlight()
+            self:SetBackdropColor(bgR, bgG, bgB, alpha)
+          end
+
+          if panel and panel:IsShown() then
+            tab:LockHighlight()
+          else
+            tab:UnlockHighlight()
+          end
+        end
+
+        if panel then
+          for _, child in ipairs({panel:GetChildren()}) do
+            if child:GetObjectType() == "CheckButton" then
+              local left, right, top, bottom = child:GetHitRectInsets()
+              penv.SkinCheckbox(child)
+              child:SetHitRectInsets(left, right, top, bottom)
+            end
+          end
+        end
+      end
+
+      local slider = StatCompareMinimapPosSlider
+      local thumb = slider and slider:GetThumbTexture()
+      if thumb then
+        CreateBackdrop(slider, nil, true)
+        local grip = slider:CreateTexture(nil, "OVERLAY")
+        grip:SetPoint("CENTER", thumb, "CENTER")
+        grip:SetSize(14, 10)
+        grip:SetColorTexture(1, .82, 0)
+        thumb:SetAlpha(0)
+      end
+    end
+
+    SkinOptions(StatCompareOptFrame)
+
     local frames = { "StatCompareSelfFrame", "StatCompareTargetFrame" }
 
     local function SkinStatCompareFrame(frame)
